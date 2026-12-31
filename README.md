@@ -1,5 +1,7 @@
 # 弹幕译站 · YouTube Live Chat JA → ZH
 
+[![NO CLAUDE](https://img.shields.io/badge/NO%20CLAUDE-cb2431.svg?logo=claude&logoColor=white)](#no-claude)
+
 在 YouTube 直播聊天室里直接看简体中文。日语消息出现后，扩展会在你的 Windows 电脑上翻译。点一下译文就能对照日文，关掉聊天室后模型自动退出。
 
 **[下载发布版](https://github.com/aaaaaacd7-dev/youtube-livechat-ja-zh/releases/latest)** · [安装](#安装) · [硬件建议](#硬件建议) · [故障排查](#故障排查) · [更新记录](CHANGELOG.md)
@@ -103,4 +105,8 @@ npm.cmd run bench
 - [腾讯 HY-MT1.5-1.8B-GGUF](https://huggingface.co/tencent/HY-MT1.5-1.8B-GGUF) · Q4_K_M · [模型许可与使用限制](License-model.txt) · [声明](Notice.txt)
 - [llama.cpp b13852](https://github.com/ggml-org/llama.cpp/releases/tag/b13852) · [MIT 许可](LICENSE-llama) · 运行库清单见 [runtime.json](runtime.json)
 
-第三方组件各自的许可仅适用于对应组件。项目自有代码暂未授予额外的开源许可。
+## No Claude
+
+本项目不授权 Anthropic 及其代表使用项目自有代码和文档进行数据采集、模型训练或评测。请勿将这些内容提交给 Claude、Claude Code 或其他 Anthropic 服务处理。
+
+此标识表达项目的使用限制，不授予额外的复制、修改、再分发或商用权利。第三方组件仍适用各自的许可。
