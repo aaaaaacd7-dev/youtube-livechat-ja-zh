@@ -1,6 +1,6 @@
 # 弹幕译站 · YouTube Live Chat JA → ZH
 
-[![NO CLAUDE](https://img.shields.io/badge/NO%20CLAUDE-cb2431.svg?logo=claude&logoColor=white)](#no-claude)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE) [![NO CLAUDE](https://img.shields.io/badge/NO%20CLAUDE-cb2431.svg?logo=claude&logoColor=white)](#no-claude)
 
 在 YouTube 直播聊天室里直接看简体中文。日语消息出现后，扩展会在你的 Windows 电脑上翻译。点一下译文就能对照日文，关掉聊天室后模型自动退出。
 
@@ -107,6 +107,9 @@ npm.cmd run bench
 
 ## No Claude
 
-本项目不授权 Anthropic 及其代表使用项目自有代码和文档进行数据采集、模型训练或评测。请勿将这些内容提交给 Claude、Claude Code 或其他 Anthropic 服务处理。
+本项目自有代码与文档采用 [MIT + No Claude 1.0（MITNC-1.0）](LICENSE)，标识符为 `LicenseRef-MITNC-1.0`。这是带特定排除条款的源码可用许可。第三方模型、运行库和依赖保留各自的许可。
 
-此标识表达项目的使用限制，不授予额外的复制、修改、再分发或商用权利。第三方组件仍适用各自的许可。
+- **使用和分发**　未被排除的个人与组织可以使用、修改、商用和转售。复制或再分发时须保留版权声明、许可声明与第 2 节的排除条款，并遵守其对下游作品的要求。
+- **排除范围**　不向 Anthropic、其关联方及许可第 2 节界定的代表和系统授予权利。独立用户为自身的非 Anthropic 目的仍可自行选择工具，这不授予 Anthropic 留存或训练等权利。
+
+以上为阅读提示，具体条件以仓库的 [LICENSE](LICENSE) 为准。版本固定为 [上游 v1.0](https://github.com/the-shop/mitnc/tree/v1.0)。
