@@ -1,0 +1,1 @@
+腾讯混元模型来自 https://huggingface.co/tencent/HY-MT1.5-1.8B-GGUF ，适用范围和使用限制请见 engine/License-model.txt 第 5 节及附件。Tencent HY is licensed under the Tencent HY Community License Agreement, Copyright © 2025 Tencent. All Rights Reserved. The trademark rights of “Tencent HY” are owned by Tencent or its affiliate.

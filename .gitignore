@@ -1,0 +1,14 @@
+/engine/
+/host.json
+/*.exe
+/*.flag
+/node_modules/
+*.part
+*.zip
+*.log
+*.gguf
+*.dll
+.env*
+.vscode/
+.idea/
+

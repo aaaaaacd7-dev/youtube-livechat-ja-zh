@@ -1,0 +1,13 @@
+{
+  "name": "youtube-livechat-ja-zh",
+  "version": "1.1.0",
+  "private": true,
+  "scripts": {
+    "test": "node tests/lifecycle.cjs && node tests/integration.cjs",
+    "bench": "node tests/benchmark.cjs",
+    "test:local": "node tests/integration.cjs --native"
+  },
+  "devDependencies": {
+    "jsdom": "26.1.0"
+  }
+}
