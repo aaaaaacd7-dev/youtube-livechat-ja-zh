@@ -9,7 +9,20 @@
     observer,
     dirty = new Set(),
     seen = new WeakMap();
-  const waiting = new Map();
+  const waiting = new Map(),
+    outputs = new WeakMap();
+  function syncEmoji(el, out) {
+    out.querySelectorAll("img").forEach((img) => img.remove());
+    for (const image of el.querySelectorAll("img")) {
+      const copy = document.createElement("img");
+      const src = image.currentSrc || image.src;
+      if (!src || !/^https?:|^data:image\//i.test(src)) continue;
+      copy.src = src;
+      copy.alt = image.alt;
+      copy.title = image.title || image.alt;
+      out.append(copy);
+    }
+  }
   let reconnect;
   function recover() {
     clearTimeout(reconnect);
@@ -27,7 +40,7 @@
   function link() {
     if (port) return port;
     const p = (port = chrome.runtime.connect({ name: "chat" }));
-    p.onMessage.addListener(({ id, result }) => {
+    p.onMessage.addListener(({ id, result, hit }) => {
       const item = waiting.get(id);
       waiting.delete(id);
       if (!item || !result || !enabled) return;
@@ -56,9 +69,16 @@
           out.click();
         }
       });
+      syncEmoji(el, out);
+      outputs.set(el, out);
       el.after(out);
       el.classList.add("lc-translated");
       el.classList.toggle("lc-original", both);
+      if (out.isConnected && port === p) {
+        try {
+          p.postMessage({ rendered: true, hit: !!hit });
+        } catch {}
+      }
     });
     p.onDisconnect.addListener(() => {
       void chrome.runtime.lastError;
@@ -70,12 +90,16 @@
     return p;
   }
   function reset(el) {
-    if (el.nextElementSibling?.classList.contains("lc-zh"))
-      el.nextElementSibling.remove();
+    outputs.get(el)?.remove();
+    outputs.delete(el);
     el.classList.remove("lc-translated", "lc-original");
   }
   function check(el) {
     if (!el.isConnected || !enabled) return;
+    if (outputs.has(el) && outputs.get(el) !== el.nextElementSibling) {
+      reset(el);
+      seen.delete(el);
+    }
     const text = el.textContent.trim();
     if (
       seen.get(el) === text &&
@@ -88,7 +112,10 @@
     if (
       !text ||
       text.length > 240 ||
-      !(/[\u3040-\u30ff\u3400-\u9fff々]/u.test(text) || /^[wｗ]+$/i.test(text))
+      !(
+        /[\u3040-\u30ff\uff66-\uff9f\u3400-\u9fff々]/u.test(text) ||
+        /^[wｗ]+$/i.test(text)
+      )
     )
       return;
     const id = ++seq;
@@ -112,7 +139,7 @@
     list.slice(-60).forEach(check);
   }
   function collect(n) {
-    if (n.nodeType !== 1) return;
+    if (n.nodeType !== 1 || n.tagName === "IMG") return;
     if (n.matches(sel)) dirty.add(n);
     else if (!n.classList.contains("lc-zh"))
       n.querySelectorAll(sel).forEach((el) => dirty.add(el));
@@ -124,7 +151,22 @@
         const el = (
           r.target.nodeType === 1 ? r.target : r.target.parentElement
         )?.closest("#message");
-        if (el?.matches(sel)) dirty.add(el);
+        if (el?.matches(sel)) {
+          dirty.add(el);
+          if (outputs.has(el)) syncEmoji(el, outputs.get(el));
+        }
+        for (const n of r.removedNodes) {
+          if (n.nodeType !== 1) continue;
+          if (outputs.has(n)) {
+            reset(n);
+            seen.delete(n);
+          } else if (!n.classList.contains("lc-zh") && n.firstElementChild) {
+            for (const orig of n.querySelectorAll(".lc-translated")) {
+              reset(orig);
+              seen.delete(orig);
+            }
+          }
+        }
         if (
           r.previousSibling?.classList?.contains("lc-translated") &&
           !r.previousSibling.nextElementSibling?.classList.contains("lc-zh")

@@ -20,6 +20,42 @@ function loadTerms(value) {
   );
 }
 chrome.storage.local.get({ dictionary: "" }, (o) => loadTerms(o.dictionary));
+let errors = 0,
+  lastRestart = -Infinity;
+function restart() {
+  const now = Date.now();
+  if (now - lastRestart < 30000) {
+    fail();
+    return;
+  }
+  lastRestart = now;
+  const backlog = [...queue.values()];
+  queue.clear();
+  release();
+  if (!clients.size) return;
+  for (const j of backlog) {
+    expire(j);
+    if (j.wait.length) queue.set(j.key, j);
+  }
+  touch();
+  launch();
+}
+// Every follower has its own deadline, even when requests share a key.
+function expire(j) {
+  const live = [],
+    late = [];
+  for (const entry of j.wait) {
+    if (!clients.has(entry[0])) continue;
+    (entry[2] != null && Date.now() - entry[2] > 2000 ? late : live).push(
+      entry,
+    );
+  }
+  if (late.length) {
+    skipped += late.length;
+    finish({ wait: late }, "");
+  }
+  j.wait = live;
+}
 let host = null,
   ready = false,
   seq = 0,
@@ -53,6 +89,9 @@ const terms = new Map(
     あけましておめでとうございます: "新年快乐",
     今年もよろしくお願いします: "今年也请多关照",
     お疲れ様でした: "辛苦啦",
+    おしい: "差一点！",
+    惜しい: "好可惜！",
+    ぶれすゆー: "保重呀",
     おつかれ: "辛苦了",
     ナイス: "漂亮",
     助かる: "太好了",
@@ -72,6 +111,7 @@ function release() {
   host = null;
   ready = false;
   if (p) p.disconnect();
+  errors = 0;
   for (const j of [...pending.values(), ...queue.values()]) finish(j, "");
   pending.clear();
   queue.clear();
@@ -108,7 +148,8 @@ function launch() {
         clearTimeout(watchdog);
         device = a.device || "";
         ready = true;
-        for (const j of queue.values()) j.queued = Date.now();
+        for (const j of queue.values())
+          for (const e of j.wait) e[2] ??= Date.now();
         report("本地模型已就绪");
         pump();
         return;
@@ -116,13 +157,19 @@ function launch() {
       const j = pending.get(a.id);
       if (!j) return;
       pending.delete(a.id);
+      clearTimeout(j.timeout);
       ms = Date.now() - j.start;
       if (a.result) {
+        errors = 0;
         report("本地翻译中");
         finish(j, a.result.slice(0, 360));
       } else {
         finish(j, "");
         report("本条翻译失败 · 保留原文");
+        if (++errors >= 4) {
+          restart();
+          return;
+        }
       }
       pump();
     });
@@ -131,6 +178,7 @@ function launch() {
   }
 }
 function finish(j, result) {
+  clearTimeout(j.timeout);
   if (result) {
     cache.set(j.key, result);
     if (cache.size > 2000) cache.delete(cache.keys().next().value);
@@ -139,7 +187,6 @@ function finish(j, result) {
     if (clients.has(p)) {
       try {
         p.postMessage({ id, result });
-        if (result) count++;
       } catch {}
     }
   }
@@ -148,13 +195,12 @@ function pump() {
   while (ready && pending.size < 4 && queue.size) {
     const j = queue.values().next().value;
     queue.delete(j.key);
-    if (!j.wait.some(([p]) => clients.has(p))) continue;
-    if (j.queued && Date.now() - j.queued > 2000) {
-      skipped += j.wait.length;
-      finish(j, "");
-      continue;
-    }
+    expire(j);
+    if (!j.wait.length) continue;
     j.start = Date.now();
+    j.timeout = setTimeout(() => {
+      if (pending.get(j.id) === j) restart();
+    }, 16000);
     pending.set(j.id, j);
     try {
       host.postMessage({
@@ -181,10 +227,16 @@ function request(p, { text, id }) {
     terms.get(simple) ||
     (/^[wｗ草]+$/i.test(key) ? "哈哈哈" : "");
   if (fast) {
-    hits++;
     if (!host && Date.now() >= retryAt) report("词库或缓存命中");
-    count++;
-    p.postMessage({ id, result: fast });
+    p.postMessage({ id, result: fast, hit: true });
+    return;
+  }
+  // Unmarked Han-only messages are ambiguous. Prefer keeping Chinese intact.
+  if (
+    !/[ぁ-ゟ゠-ヿｦ-ﾟ]/u.test(key) &&
+    !/[沢駅図気帰読発楽観戦続伝広売対応実録変桜雑歓訳弾団]/u.test(key)
+  ) {
+    p.postMessage({ id, result: "" });
     return;
   }
   if (Date.now() < retryAt) {
@@ -204,7 +256,7 @@ function request(p, { text, id }) {
       prev.wait.shift();
       skipped++;
     }
-    prev.wait.push([p, id]);
+    prev.wait.push([p, id, ready ? Date.now() : null]);
     return;
   }
   if (queue.size >= 60) {
@@ -216,8 +268,7 @@ function request(p, { text, id }) {
   queue.set(key, {
     id: ++seq,
     key,
-    queued: ready ? Date.now() : 0,
-    wait: [[p, id]],
+    wait: [[p, id, ready ? Date.now() : null]],
   });
   pump();
 }
@@ -232,6 +283,11 @@ chrome.runtime.onConnect.addListener((p) => {
   clearTimeout(again);
   clients.add(p);
   p.onMessage.addListener((a) => {
+    if (a.rendered) {
+      count++;
+      if (a.hit) hits++;
+      return;
+    }
     if (a.dropped) {
       skipped += a.dropped;
       return;
@@ -250,7 +306,10 @@ chrome.runtime.onConnect.addListener((p) => {
 });
 chrome.storage.onChanged.addListener((c) => {
   if (c.dictionary) loadTerms(c.dictionary.newValue);
-  if (c.enabled) retryAt = 0;
+  if (c.enabled) {
+    retryAt = 0;
+    lastRestart = -Infinity;
+  }
   if (c.enabled && !c.enabled.newValue) {
     release();
     cache.clear();

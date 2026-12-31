@@ -16,3 +16,15 @@
 .lc-zh:hover {
   text-decoration: underline dotted;
 }
+
+.lc-zh img {
+  height: 1.35em;
+  width: auto;
+  max-width: 3em;
+  object-fit: contain;
+  vertical-align: middle;
+  margin-inline-start: 0.16em;
+}
+.lc-original + .lc-zh img {
+  display: none;
+}
