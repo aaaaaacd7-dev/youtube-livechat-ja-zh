@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "弹幕译站 · YouTube 日中翻译",
+  "version": "1.1.0",
+  "description": "在本机翻译 YouTube 日语直播消息，点击译文查看原文。",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA2odJm1dOjVDveBQ13btRhFUnB4byZ37kL52wBJ+iwtbLTDlTwH4gzUAPFus+UUsdSwF/pOj+IomXDi4FKmm6C6Uxo1SLjkaFGNFgXzP/HzmYBLv4LnAPqiphA9HXS1tTt6LZpKOZhxZHs8iE3pt7NfgB5CzMMojovBvmIVi+7f5njY35JRW1Iu7VH4J4NOiCwWF+VCBfvDa361W+lUiHedvIxuouGUDvP9ZtTMEP3enh24vQ+2g0HIeh8Q2Z+/ZBYe8HnFOtSSSwXY98wD/5tGA7MGsGVGEbI0Yh1wUXRNABExU3qAQk8//64bk9BSTWugpDCILWTuiLKD+p5VouDQIDAQAB",
+  "permissions": ["storage", "nativeMessaging"],
+  "background": { "service_worker": "worker.js" },
+  "action": { "default_popup": "popup.html", "default_title": "弹幕译站" },
+  "content_scripts": [
+    {
+      "matches": ["https://www.youtube.com/live_chat*"],
+      "all_frames": true,
+      "js": ["chat.js"],
+      "css": ["chat.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}

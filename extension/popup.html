@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>弹幕译站</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        width: 344px;
+        background: #10191e;
+        color: #f1f7f6;
+        font:
+          14px/1.55 "Microsoft YaHei",
+          sans-serif;
+        margin: 0;
+        padding: 19px;
+      }
+      header,
+      label,
+      section,
+      aside {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      h1 {
+        font-size: 19px;
+        letter-spacing: 1px;
+        margin: 0;
+      }
+      small,
+      footer {
+        font-size: 12px;
+        color: #a4b7bb;
+      }
+      header span {
+        font-size: 12px;
+        color: #76e2bf;
+      }
+      article {
+        margin: 16px 0 5px;
+        background: #1b2b31;
+        border-radius: 14px;
+        padding: 14px;
+      }
+      p {
+        margin: 0 0 6px;
+      }
+      #state {
+        font-size: 15px;
+        font-weight: bold;
+      }
+      #device {
+        background: #283f43;
+        padding: 2px 7px;
+        border-radius: 6px;
+        font: 12px monospace;
+        color: #91ebcf;
+      }
+      section {
+        margin: 13px 0 0;
+        border-top: 1px solid #35454a;
+        padding-top: 10px;
+      }
+      section div {
+        flex: 1;
+        text-align: center;
+      }
+      strong {
+        display: block;
+        font-size: 17px;
+        font-variant-numeric: tabular-nums;
+      }
+      label,
+      summary {
+        padding: 12px 0;
+        border-bottom: 1px solid #26363c;
+        cursor: pointer;
+      }
+      input {
+        appearance: none;
+        cursor: pointer;
+        width: 36px;
+        height: 21px;
+        border-radius: 20px;
+        background: #42545f;
+        padding: 3px;
+        margin: 0;
+      }
+      input:checked {
+        background: #59dfb7;
+      }
+      input:before {
+        display: block;
+        content: "";
+        height: 15px;
+        width: 15px;
+        border-radius: 50%;
+        background: white;
+      }
+      input:checked:before {
+        transform: translateX(15px);
+        background: #113830;
+      }
+      textarea {
+        resize: vertical;
+        border: 1px solid #42545f;
+        border-radius: 7px;
+        width: 100%;
+        background: #172329;
+        color: white;
+        padding: 8px;
+        margin: 8px 0;
+        font:
+          13px/1.6 "Microsoft YaHei",
+          sans-serif;
+      }
+      button {
+        border: 0;
+        border-radius: 6px;
+        padding: 6px 14px;
+        background: #76e2bf;
+        color: #102a2b;
+        font-weight: bold;
+        cursor: pointer;
+      }
+      footer {
+        margin-top: 14px;
+      }
+      details small {
+        display: block;
+        margin-top: 8px;
+      }
+      output {
+        color: #8fe3cb;
+        font-size: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>弹幕译站</h1>
+      <span>日语 → 简体中文</span>
+    </header>
+    <article>
+      <aside>
+        <p id="state">正在连接…</p>
+        <span id="device">—</span>
+      </aside>
+      <small id="hint"></small>
+      <section>
+        <div><strong id="count">0</strong><small>已译</small></div>
+        <div><strong id="hits">0</strong><small>词库 / 缓存</small></div>
+        <div><strong id="waiting">0</strong><small>处理中</small></div>
+        <div><strong id="skipped">0</strong><small>高峰跳过</small></div>
+      </section>
+    </article>
+    <label>自动翻译直播弹幕<input id="enabled" type="checkbox" /></label>
+    <label>中日双语对照<input id="both" type="checkbox" /></label>
+    <details>
+      <summary>我的常用译法</summary>
+      <small
+        >每行一条「日文=中文」，最多 200
+        条。保存后对新弹幕整句匹配，优先于缓存。</small
+      >
+      <textarea
+        aria-label="常用译法"
+        id="dict"
+        rows="4"
+        maxlength="12000"
+        placeholder="こんぺこ=兔兔好呀&#10;助かる=太及时了"
+      ></textarea>
+      <aside>
+        <output id="notice" role="status"></output
+        ><button id="save">保存</button>
+      </aside>
+    </details>
+    <footer>点击译文切换原文 · 本地处理 · v1.1.0</footer>
+    <script src="popup.js"></script>
+  </body>
+</html>

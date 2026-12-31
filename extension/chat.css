@@ -1,0 +1,18 @@
+.lc-translated:not(.lc-original) {
+  display: none !important;
+}
+.lc-zh {
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  color: inherit;
+  font: inherit;
+}
+.lc-original + .lc-zh {
+  display: block;
+  color: var(--yt-live-chat-secondary-text-color, inherit);
+  padding-top: 2px;
+}
+.lc-zh:hover {
+  text-decoration: underline dotted;
+}
