@@ -107,7 +107,7 @@ tick(10001);
 second.send("別の文", 6);
 assert.notEqual(host, dead);
 host.onMessage.fire({ ready: true });
-for (let j = 0; j < 100; j++) second.send("文" + j, 10 + j);
+for (let j = 0; j < 100; j++) second.send("文です" + j, 10 + j);
 assert.equal(stats().waiting, 64);
 assert.equal(stats().skipped, 37);
 tick(2100);
@@ -120,3 +120,32 @@ assert.equal(stats().waiting, 0);
 console.log(
   "PASS: origin, coalescing, idle shutdown, recovery, overload and cleanup",
 );
+
+const room = connect();
+for (let i = 0; i < 4; i++) room.send("使う" + i, 200 + i);
+host.onMessage.fire({ ready: true });
+const startIndex = requests.length - 4;
+room.send("今来た", 210);
+tick(2050);
+room.send("今来た", 211);
+host.onMessage.fire({ id: requests[startIndex].id, result: "完成" });
+assert.equal(requests.at(-1).text, "今来た");
+host.onMessage.fire({ id: requests.at(-1).id, result: "刚到" });
+assert.equal(room.replies.find((x) => x.id === 211).result, "刚到");
+assert.equal(room.replies.find((x) => x.id === 210).result, "");
+const stuck = host;
+for (let i = 0; i < 17; i++) {
+  room.send("続く" + i, 300 + i);
+  tick(1000);
+}
+assert.notEqual(host, stuck);
+host.onMessage.fire({ ready: true });
+room.send("再開する", 400);
+const current = host;
+stuck.onDisconnect.fire();
+assert.equal(host, current);
+assert(requests.some((x) => x.text === "再開する"));
+room.close();
+tick(2600);
+assert.equal(stats().waiting, 0);
+console.log("PASS: fresh duplicates and stalled inference");

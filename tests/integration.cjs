@@ -49,7 +49,10 @@ rt.connectNative = () => {
     };
     port.postMessage = ({ id, text }) => {
       calls++;
-      setTimeout(() => port.onMessage.fire({ id, result: "中文 " + text }), 5);
+      setTimeout(
+        () => port.onMessage.fire({ id, result: "中文 " + text }),
+        100,
+      );
     };
     setTimeout(() => port.onMessage.fire({ ready: true, device: "mock" }), 1);
     return port;
@@ -175,6 +178,40 @@ const until = async (f) => {
   changes.fire({ enabled: { newValue: true } });
   await sleep(100);
   assert.equal(doc.querySelector(".lc-zh").textContent, "真棒");
+  let stats = () => {
+    let a;
+    rt.onMessage.fire("status", {}, (v) => (a = v));
+    return a;
+  };
+  let sent = calls,
+    shown = stats().count;
+  add("今天真的很开心");
+  add("大家好！");
+  add("今晚直播");
+  await sleep(120);
+  assert.equal(calls, sent);
+  assert.equal(stats().count, shown);
+  changes.fire({ both: { newValue: false } });
+  add('配信ありがとう<img alt="👏" src="https://example.org/icon">');
+  await until(() => doc.querySelector(".lc-zh img"));
+  const msg = doc.querySelector(
+    "yt-live-chat-text-message-renderer:last-child #message",
+  );
+  const out = msg.nextElementSibling;
+  assert.equal(out.querySelector("img").alt, "👏");
+  out.click();
+  assert(msg.classList.contains("lc-original"));
+  msg.remove();
+  await sleep(90);
+  assert(!out.isConnected);
+  if (!native) {
+    const n = stats().count;
+    add("消えるよ");
+    await until(() => calls > sent);
+    doc.querySelector("#items").lastElementChild.remove();
+    await sleep(160);
+    assert.equal(stats().count, n);
+  }
   console.log("PASS");
   process.exit();
 })().catch((e) => {
